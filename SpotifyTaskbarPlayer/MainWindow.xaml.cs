@@ -20,8 +20,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-    }
-    
+    }    
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
         _mediaController.TrackChanged += OnTrackChanged;
@@ -36,6 +35,20 @@ public partial class MainWindow : Window
             SongTitleText.Text = title;
             ArtistText.Text = artist;
         });
+    }
+    private async void PreviousButton_Click(object sender, RoutedEventArgs e)
+    {
+        await _mediaController.SkipPreviousAsync();
+    }
+
+    private async void PlayPauseButton_Click(object sender, RoutedEventArgs e)
+    {
+        await _mediaController.TogglePlayPauseAsync();
+    }
+
+    private async void NextButton_Click(object sender, RoutedEventArgs e)
+    {
+        await _mediaController.SkipNextAsync();
     }
 }
 

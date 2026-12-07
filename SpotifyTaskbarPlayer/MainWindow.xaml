@@ -35,8 +35,8 @@
                 Foreground="LightGray"/>
     </StackPanel>
 
-    <Button Grid.Column="2" Content="Previous" Margin="4"/>
-    <Button Grid.Column="3" Content="Play" Margin="4"/>
-    <Button Grid.Column="4" Content="Next" Margin="4"/>
+    <Button Grid.Column="2" Content="Previous" Click="PreviousButton_Click" Margin="4"/>
+    <Button Grid.Column="3" Content="Play" Click="PlayPauseButton_Click" Margin="4"/>
+    <Button Grid.Column="4" Content="Next" Click="NextButton_Click" Margin="4"/>
     </Grid>
 </Window>

@@ -72,4 +72,32 @@ public class MediaSessionController
         var track = await session.TryGetMediaPropertiesAsync();
         TrackChanged?.Invoke(track.Title, track.Artist);
     }
+    
+    // Ask the current media session to skip to the previous track.
+    public async Task SkipPreviousAsync()
+    {
+        if (_session is not null)
+        {
+            await _session.TrySkipPreviousAsync();
+        }
+    }
+
+    // Ask the current media session to toggle between playing and paused.
+    public async Task TogglePlayPauseAsync()
+    {
+        if (_session is not null)
+        {
+            await _session.TryTogglePlayPauseAsync();
+        }
+    }
+
+    // Ask the current media session to skip to the next track.
+    public async Task SkipNextAsync()
+    {
+        if (_session is not null)
+        {
+            await _session.TrySkipNextAsync();
+        }
+    }
+
 }

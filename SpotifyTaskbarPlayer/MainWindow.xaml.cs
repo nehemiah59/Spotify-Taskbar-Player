@@ -16,8 +16,27 @@ namespace SpotifyTaskbarPlayer;
 /// </summary>
 public partial class MainWindow : Window
 {
+    private readonly MediaSessionController _mediaController = new();
     public MainWindow()
     {
         InitializeComponent();
     }
+    
+    private async void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        _mediaController.TrackChanged += OnTrackChanged;
+        await _mediaController.StartAsync();
+    }
+
+    // Updates the visible labels on WPF's UI thread.
+    private void OnTrackChanged(string title, string artist)
+    {
+        Dispatcher.Invoke(() =>
+        {
+            SongTitleText.Text = title;
+            ArtistText.Text = artist;
+        });
+    }
 }
+
+

@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Windows.Media.Control;
+using Windows.Storage.Streams;
 
 namespace SpotifyTaskbarPlayer;
 
@@ -12,8 +13,11 @@ public class MediaSessionController
     // The session Windows currently considers the one the user wants to control.
     private GlobalSystemMediaTransportControlsSession? _session;
 
-    // Notifies the window when the current track's title or artist changes.
-    public event Action<string, string>? TrackChanged;
+    // Notifies the window when the current track's title or artist changes, along with album cover
+    public event Action<string, string, byte[]?>? TrackChanged;
+
+    // Notifies the window whether the current session is playing.
+    public event Action<bool>? PlaybackStateChanged;
 
     /// <summary>
     /// Connects to Windows' media-session manager and starts listening for changes.
@@ -43,17 +47,22 @@ public class MediaSessionController
         if (_session is not null)
         {
             _session.MediaPropertiesChanged -= OnMediaPropertiesChanged;
+            _session.PlaybackInfoChanged -= OnPlaybackInfoChanged;
         }
 
         _session = _manager?.GetCurrentSession();
 
         if (_session is null)
         {
-            TrackChanged?.Invoke("No media session found", "");
+            TrackChanged?.Invoke("No media session found", "", null);
+            PlaybackStateChanged?.Invoke(false);
             return;
         }
         // Listen for track changes, then load the current track immediately
         _session.MediaPropertiesChanged += OnMediaPropertiesChanged;
+        _session.PlaybackInfoChanged += OnPlaybackInfoChanged;
+        UpdatePlaybackState(_session);
+
         await UpdateTrackAsync(_session);
     }
 
@@ -70,9 +79,38 @@ public class MediaSessionController
         GlobalSystemMediaTransportControlsSession session)
     {
         var track = await session.TryGetMediaPropertiesAsync();
-        TrackChanged?.Invoke(track.Title, track.Artist);
+        var imageBytes = await ReadThumbnailAsync(track.Thumbnail);
+
+        TrackChanged?.Invoke(track.Title, track.Artist, imageBytes);
     }
-    
+
+    // Reads the Windows thumbnail stream into bytes the window can display.
+    private static async Task<byte[]?> ReadThumbnailAsync(
+        IRandomAccessStreamReference? thumbnail)
+    {
+        if (thumbnail is null)
+        {
+            return null;
+        }
+
+        using var stream = await thumbnail.OpenReadAsync();
+
+        if (stream.Size == 0)
+        {
+            return null;
+        }
+
+        using var reader = new DataReader(stream.GetInputStreamAt(0));
+
+        uint byteCount = checked((uint)stream.Size);
+        await reader.LoadAsync(byteCount);
+
+        var bytes = new byte[checked((int)byteCount)];
+        reader.ReadBytes(bytes);
+
+        return bytes;
+    }
+
     // Ask the current media session to skip to the previous track.
     public async Task SkipPreviousAsync()
     {
@@ -98,6 +136,25 @@ public class MediaSessionController
         {
             await _session.TrySkipNextAsync();
         }
+    }
+
+    // Called when the session starts or stops playing.
+    private void OnPlaybackInfoChanged(
+        GlobalSystemMediaTransportControlsSession sender,
+        PlaybackInfoChangedEventArgs args)
+    {
+        UpdatePlaybackState(sender);
+    }
+
+    // Sends true when playing, false for paused or stopped.
+    private void UpdatePlaybackState(
+        GlobalSystemMediaTransportControlsSession session)
+    {
+        bool isPlaying =
+            session.GetPlaybackInfo().PlaybackStatus ==
+            GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+
+        PlaybackStateChanged?.Invoke(isPlaying);
     }
 
 }

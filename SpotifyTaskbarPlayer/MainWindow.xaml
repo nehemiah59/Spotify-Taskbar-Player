@@ -1,4 +1,5 @@
-﻿<Window Loaded="Window_Loaded"
+﻿<Window xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Loaded="Window_Loaded"
         x:Class="SpotifyTaskbarPlayer.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -7,6 +8,32 @@
         xmlns:local="clr-namespace:SpotifyTaskbarPlayer"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
+    <Window.TaskbarItemInfo>
+        <shell:TaskbarItemInfo x:Name="TaskbarInfo"
+                            Description="Spotify Mini Player">
+            <shell:TaskbarItemInfo.ThumbButtonInfos>
+                <shell:ThumbButtonInfoCollection>
+                    <shell:ThumbButtonInfo
+                        Description="Previous track"
+                        ImageSource="/Assets/previous.png"
+                        Click="PreviousThumbButton_Click"
+                        DismissWhenClicked="False" />
+
+                    <shell:ThumbButtonInfo
+                        Description="Play or pause"
+                        ImageSource="/Assets/play.png"
+                        Click="PlayPauseThumbButton_Click"
+                        DismissWhenClicked="False" />
+
+                    <shell:ThumbButtonInfo
+                        Description="Next track"
+                        ImageSource="/Assets/next.png"
+                        Click="NextThumbButton_Click"
+                        DismissWhenClicked="False" />
+                </shell:ThumbButtonInfoCollection>
+            </shell:TaskbarItemInfo.ThumbButtonInfos>
+        </shell:TaskbarItemInfo>
+    </Window.TaskbarItemInfo>
     <Grid Margin="12" Background="#191919">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="52"/>
@@ -21,6 +48,7 @@
             Background="#444444"
             CornerRadius="4"
             VerticalAlignment="Center"/>
+            <Image x:Name="AlbumCoverImage" Stretch="UniformToFill"/>
 
     <StackPanel Grid.Column="1"
                 Margin="12,0"
@@ -35,8 +63,24 @@
                 Foreground="LightGray"/>
     </StackPanel>
 
-    <Button Grid.Column="2" Content="Previous" Click="PreviousButton_Click" Margin="4"/>
-    <Button Grid.Column="3" Content="Play" Click="PlayPauseButton_Click" Margin="4"/>
-    <Button Grid.Column="4" Content="Next" Click="NextButton_Click" Margin="4"/>
+    <Button Grid.Column="2" Click="PreviousButton_Click" Margin="4">
+        <Image Source="/Assets/previous.png"
+            Width="24"
+            Height="24"
+            Stretch="Uniform" />
+    </Button>
+    <Button Grid.Column="3" Click="PlayPauseButton_Click" Margin="4">
+        <Image x:Name="PlayPauseImage"
+            Source="/Assets/play.png"
+            Width="24"
+            Height="24"
+            Stretch="Uniform" />
+    </Button>
+    <Button Grid.Column="4" Click="NextButton_Click" Margin="4">
+        <Image Source="/Assets/next.png"
+            Width="24"
+            Height="24"
+            Stretch="Uniform" />
+    </Button>
     </Grid>
 </Window>

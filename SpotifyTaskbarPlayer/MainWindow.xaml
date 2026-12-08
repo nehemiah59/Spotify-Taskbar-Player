@@ -7,7 +7,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:SpotifyTaskbarPlayer"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="Spotify Mini Player" Width="650" ResizeMode="NoResize" WindowStyle="None">
     <Window.TaskbarItemInfo>
         <shell:TaskbarItemInfo x:Name="TaskbarInfo"
                             Description="Spotify Mini Player">
@@ -34,25 +34,29 @@
             </shell:TaskbarItemInfo.ThumbButtonInfos>
         </shell:TaskbarItemInfo>
     </Window.TaskbarItemInfo>
-    <Grid Margin="12" Background="#191919">
+    <Grid Margin="4" Background="#191919">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="52"/>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="52"/>  <!-- Album art -->
+            <ColumnDefinition Width="*"/> <!-- Song Detials -->
+            <ColumnDefinition Width="Auto"/>  <!-- Playback buttons -->
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/> <!-- Minimise button -->
+            <ColumnDefinition Width="Auto"/> <!-- close button -->
         </Grid.ColumnDefinitions>
 
     <Border Grid.Column="0"
-            Width="44" Height="44"
+            Width="40" Height="40"
             Background="#444444"
             CornerRadius="4"
-            VerticalAlignment="Center"/>
+            VerticalAlignment="Center">
             <Image x:Name="AlbumCoverImage" Stretch="UniformToFill"/>
-
+    </Border>
     <StackPanel Grid.Column="1"
                 Margin="12,0"
-                VerticalAlignment="Center">
+                VerticalAlignment="Center"
+                Cursor="SizeAll"
+                MouseLeftButtonDown="DragHandle_MouseLeftButtonDown">
         <TextBlock x:Name="SongTitleText"
                 Text="Song title"
                 FontSize="16"
@@ -82,5 +86,23 @@
             Height="24"
             Stretch="Uniform" />
     </Button>
+    <Button Grid.Column="5"
+        Content="−"
+        Click="MinimizeButton_Click"
+        Width="28"
+        Height="28"
+        Foreground="White"
+        Background="Transparent"
+        BorderThickness="0"
+        FontSize="20" />
+    <Button Grid.Column="5"
+        Content="×"
+        Click="CloseButton_Click"
+        Width="28"
+        Height="28"
+        Foreground="White"
+        Background="Transparent"
+        BorderThickness="0"
+        FontSize="20" />
     </Grid>
 </Window>

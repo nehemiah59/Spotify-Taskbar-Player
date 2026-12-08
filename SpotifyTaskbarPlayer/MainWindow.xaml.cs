@@ -9,6 +9,8 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.IO;
+using System;
+using System.Runtime.InteropServices;
 
 namespace SpotifyTaskbarPlayer;
 
@@ -24,6 +26,7 @@ public partial class MainWindow : Window
     }    
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        Height = GetTaskbarThicknessInDips();
         _mediaController.TrackChanged += OnTrackChanged;
         _mediaController.PlaybackStateChanged += OnPlaybackStateChanged;
 
@@ -106,6 +109,82 @@ public partial class MainWindow : Window
             TaskbarInfo.ThumbButtonInfos[1].ImageSource = icon;
             PlayPauseImage.Source = icon;
         });
+    }
+
+    // Determine height of user's taskbar, set WPF height to taskbar height
+    private const uint ABM_GETTASKBARPOS = 0x00000005;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct AppBarData
+    {
+        public uint cbSize;
+        public IntPtr hWnd;
+        public uint uCallbackMessage;
+        public uint uEdge;
+        public NativeRect rc;
+        public IntPtr lParam;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeRect
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [DllImport("shell32.dll")]
+    private static extern UIntPtr SHAppBarMessage(
+        uint dwMessage,
+        ref AppBarData data);
+
+    private double GetTaskbarThicknessInDips()
+    {
+        var data = new AppBarData
+        {
+            cbSize = (uint)Marshal.SizeOf<AppBarData>()
+        };
+
+        UIntPtr result = SHAppBarMessage(ABM_GETTASKBARPOS, ref data);
+
+        // Use 48 DIPs as a fallback if Windows can't provide the taskbar bounds.
+        if (result == UIntPtr.Zero)
+        {
+            return 48;
+        }
+
+        int taskbarWidth = data.rc.Right - data.rc.Left;
+        int taskbarHeight = data.rc.Bottom - data.rc.Top;
+        int thicknessInPixels = Math.Min(taskbarWidth, taskbarHeight);
+
+        if (thicknessInPixels <= 0)
+        {
+            return 48;
+        }
+
+        double dpiScale = VisualTreeHelper.GetDpi(this).DpiScaleY;
+        return thicknessInPixels / dpiScale;
+    }
+
+    // Since we remove window title bar (borderless), we add in minimise, close tab, drag
+    private void CloseButton_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
+    private void DragHandle_MouseLeftButtonDown(
+        object sender,
+        MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == MouseButtonState.Pressed)
+        {
+            DragMove();
+        }
+    }
+    private void MinimizeButton_Click(object sender, RoutedEventArgs e)
+    {
+        WindowState = WindowState.Minimized;
     }
 }
 

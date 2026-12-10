@@ -11,6 +11,7 @@ using System.Windows.Shapes;
 using System.IO;
 using System;
 using System.Runtime.InteropServices;
+using System.Windows.Interop;
 
 namespace SpotifyTaskbarPlayer;
 
@@ -20,9 +21,42 @@ namespace SpotifyTaskbarPlayer;
 public partial class MainWindow : Window
 {
     private readonly MediaSessionController _mediaController = new();
+
+    /// <summary>
+    /// Constants for global keyboard shortcut when app is active
+    /// </summary>
+    private const int HotkeyPrevious = 1;
+    private const int HotkeyPlayPause = 2;
+    private const int HotkeyNext = 3;
+
+    private const int WmHotkey = 0x0312;
+
+    private const uint ModControl = 0x0002;
+    private const uint ModShift = 0x0004;
+    private const uint ModNoRepeat = 0x4000;
+
+    private const uint VkF9 = 0x78;
+    private const uint VkF10 = 0x79;
+    private const uint VkF11 = 0x7A;
+
+    private HwndSource? _hotkeySource;
+    // API declarations for keyboard shortcut
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool RegisterHotKey(
+        IntPtr hWnd, int id, uint modifiers, uint virtualKey);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+
+    // constructor
     public MainWindow()
     {
         InitializeComponent();
+
+        SourceInitialized += MainWindow_SourceInitialized;
+        Closed += MainWindow_Closed;
     }    
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
@@ -190,6 +224,64 @@ public partial class MainWindow : Window
     private void MinimizeButton_Click(object sender, RoutedEventArgs e)
     {
         WindowState = WindowState.Minimized;
+    }
+
+    // methods for keyboard shortcuts
+    private void MainWindow_SourceInitialized(object? sender, EventArgs e)
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        _hotkeySource = HwndSource.FromHwnd(handle);
+        _hotkeySource?.AddHook(HandleHotkeyMessage);
+
+        uint modifiers = ModControl | ModShift | ModNoRepeat;
+
+        if (!RegisterHotKey(handle, HotkeyPrevious, modifiers, VkF9))
+            MessageBox.Show("Could not register Ctrl+Shift+F9.");
+
+        if (!RegisterHotKey(handle, HotkeyPlayPause, modifiers, VkF10))
+            MessageBox.Show("Could not register Ctrl+Shift+F10.");
+
+        if (!RegisterHotKey(handle, HotkeyNext, modifiers, VkF11))
+            MessageBox.Show("Could not register Ctrl+Shift+F11.");
+    }
+
+    private IntPtr HandleHotkeyMessage(
+        IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (message != WmHotkey)
+            return IntPtr.Zero;
+
+        switch (wParam.ToInt32())
+        {
+            case HotkeyPrevious:
+                _ = _mediaController.SkipPreviousAsync();
+                handled = true;
+                break;
+
+            case HotkeyPlayPause:
+                _ = _mediaController.TogglePlayPauseAsync();
+                handled = true;
+                break;
+
+            case HotkeyNext:
+                _ = _mediaController.SkipNextAsync();
+                handled = true;
+                break;
+        }
+
+        return IntPtr.Zero;
+    }
+
+    // frees up the kaybind when WPF is closed
+    private void MainWindow_Closed(object? sender, EventArgs e)
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+
+        UnregisterHotKey(handle, HotkeyPrevious);
+        UnregisterHotKey(handle, HotkeyPlayPause);
+        UnregisterHotKey(handle, HotkeyNext);
+
+        _hotkeySource?.RemoveHook(HandleHotkeyMessage);
     }
 }
 

@@ -7,7 +7,9 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:SpotifyTaskbarPlayer"
         mc:Ignorable="d"
-        Title="Spotify Mini Player" Width="650" ResizeMode="NoResize" WindowStyle="None" Background="#191919">
+        Title="Spotify Mini Player" Width="450" 
+        ResizeMode="NoResize" WindowStyle="None" Topmost="True" WindowStartupLocation="Manual"
+        Background="#191919">
     <Window.Resources>
         <Style x:Key="TransparentIconButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
@@ -85,11 +87,13 @@
         <TextBlock x:Name="SongTitleText"
                 Text="Song title"
                 FontSize="16"
-                Foreground="White"/>
+                Foreground="White"
+                TextTrimming="CharacterEllipsis"/>
         <TextBlock x:Name="ArtistText"
                 Text="Artist"
                 FontSize="13"
-                Foreground="LightGray"/>
+                Foreground="LightGray"
+                TextTrimming="CharacterEllipsis"/>
     </StackPanel>
 
     <Button Grid.Column="2" Click="PreviousButton_Click" Margin="4" Style="{StaticResource TransparentIconButton}">

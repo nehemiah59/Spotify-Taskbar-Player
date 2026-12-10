@@ -27,6 +27,11 @@ public partial class MainWindow : Window
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
         Height = GetTaskbarThicknessInDips();
+
+        // Align the window with the bottom-left corner of the primary screen.
+        Left = 0;
+        Top = SystemParameters.PrimaryScreenHeight - Height;
+
         _mediaController.TrackChanged += OnTrackChanged;
         _mediaController.PlaybackStateChanged += OnPlaybackStateChanged;
 

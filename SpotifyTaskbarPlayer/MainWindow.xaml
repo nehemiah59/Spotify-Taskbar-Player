@@ -7,7 +7,32 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:SpotifyTaskbarPlayer"
         mc:Ignorable="d"
-        Title="Spotify Mini Player" Width="650" ResizeMode="NoResize" WindowStyle="None">
+        Title="Spotify Mini Player" Width="650" ResizeMode="NoResize" WindowStyle="None" Background="#191919">
+    <Window.Resources>
+        <Style x:Key="TransparentIconButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <ContentPresenter
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Opacity" Value="0.75"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Opacity" Value="0.55"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
     <Window.TaskbarItemInfo>
         <shell:TaskbarItemInfo x:Name="TaskbarInfo"
                             Description="Spotify Mini Player">
@@ -67,20 +92,20 @@
                 Foreground="LightGray"/>
     </StackPanel>
 
-    <Button Grid.Column="2" Click="PreviousButton_Click" Margin="4">
+    <Button Grid.Column="2" Click="PreviousButton_Click" Margin="4" Style="{StaticResource TransparentIconButton}">
         <Image Source="/Assets/previous.png"
             Width="24"
             Height="24"
             Stretch="Uniform" />
     </Button>
-    <Button Grid.Column="3" Click="PlayPauseButton_Click" Margin="4">
+    <Button Grid.Column="3" Click="PlayPauseButton_Click" Margin="4" Style="{StaticResource TransparentIconButton}">
         <Image x:Name="PlayPauseImage"
             Source="/Assets/play.png"
             Width="24"
             Height="24"
             Stretch="Uniform" />
     </Button>
-    <Button Grid.Column="4" Click="NextButton_Click" Margin="4">
+    <Button Grid.Column="4" Click="NextButton_Click" Margin="4" Style="{StaticResource TransparentIconButton}">
         <Image Source="/Assets/next.png"
             Width="24"
             Height="24"
@@ -95,7 +120,7 @@
         Background="Transparent"
         BorderThickness="0"
         FontSize="20" />
-    <Button Grid.Column="5"
+    <Button Grid.Column="6"
         Content="×"
         Click="CloseButton_Click"
         Width="28"

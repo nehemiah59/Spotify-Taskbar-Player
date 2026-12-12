@@ -12,6 +12,8 @@ using System.IO;
 using System;
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
+using System.Globalization;
+using System.Windows.Media.Animation;
 
 namespace SpotifyTaskbarPlayer;
 
@@ -78,6 +80,8 @@ public partial class MainWindow : Window
         Dispatcher.Invoke(() =>
         {
             SongTitleText.Text = title;
+            //  handle scrolling animation
+            UpdateSongTitleAnimation();
             ArtistText.Text = artist;
             AlbumCoverImage.Source = CreateAlbumImage(imageBytes);
         });
@@ -226,6 +230,18 @@ public partial class MainWindow : Window
         WindowState = WindowState.Minimized;
     }
 
+    private void WindowControls_MouseEnter(object sender, MouseEventArgs e)
+    {
+        WindowControlButtons.Opacity = 1;
+        WindowControlButtons.IsHitTestVisible = true;
+    }
+
+    private void WindowControls_MouseLeave(object sender, MouseEventArgs e)
+    {
+        WindowControlButtons.Opacity = 0;
+        WindowControlButtons.IsHitTestVisible = false;
+    }
+
     // methods for keyboard shortcuts
     private void MainWindow_SourceInitialized(object? sender, EventArgs e)
     {
@@ -272,7 +288,7 @@ public partial class MainWindow : Window
         return IntPtr.Zero;
     }
 
-    // frees up the kaybind when WPF is closed
+    // frees up the keybind when WPF is closed
     private void MainWindow_Closed(object? sender, EventArgs e)
     {
         var handle = new WindowInteropHelper(this).Handle;
@@ -282,6 +298,64 @@ public partial class MainWindow : Window
         UnregisterHotKey(handle, HotkeyNext);
 
         _hotkeySource?.RemoveHook(HandleHotkeyMessage);
+    }
+
+    // method for scrolling song title text animations
+    private void UpdateSongTitleAnimation()
+    {
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            // Stop any animation for the previous title and reset its position.
+            SongTitleTransform.BeginAnimation(TranslateTransform.XProperty, null);
+            SongTitleTransform.X = 0;
+
+            if (SongTitleViewport.ActualWidth <= 0 ||
+                string.IsNullOrEmpty(SongTitleText.Text))
+            {
+                return;
+            }
+
+            var typeface = new Typeface(
+                SongTitleText.FontFamily,
+                SongTitleText.FontStyle,
+                SongTitleText.FontWeight,
+                SongTitleText.FontStretch);
+
+            var formattedText = new FormattedText(
+                SongTitleText.Text,
+                CultureInfo.CurrentCulture,
+                SongTitleText.FlowDirection,
+                typeface,
+                SongTitleText.FontSize,
+                SongTitleText.Foreground,
+                VisualTreeHelper.GetDpi(SongTitleText).PixelsPerDip);
+
+            double overflow = formattedText.Width - SongTitleViewport.ActualWidth;
+
+            // Leave titles that fit in place.
+            if (overflow <= 1)
+                return;
+
+            var animation = new DoubleAnimation
+            {
+                From = 0,
+                To = -overflow,
+                Duration = TimeSpan.FromSeconds(Math.Max(2.5, overflow / 30.0)),
+                BeginTime = TimeSpan.FromSeconds(0.7),
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever
+            };
+
+            SongTitleTransform.BeginAnimation(
+                TranslateTransform.XProperty,
+                animation);
+        }));
+    }
+
+    private void SongTitleViewport_SizeChanged(
+        object sender, SizeChangedEventArgs e)
+    {
+        UpdateSongTitleAnimation();
     }
 }
 

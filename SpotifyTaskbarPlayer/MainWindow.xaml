@@ -71,8 +71,7 @@
                 <ColumnDefinition Width="Auto"/>  <!-- Playback buttons -->
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/> <!-- Minimise button -->
-                <ColumnDefinition Width="Auto"/> <!-- close button -->
+                <ColumnDefinition Width="Auto"/> <!-- window controls -->
             </Grid.ColumnDefinitions>
 
         <Border Grid.Column="0"
@@ -93,12 +92,23 @@
                     VerticalAlignment="Center"
                     Cursor="SizeAll"
                     MouseLeftButtonDown="DragHandle_MouseLeftButtonDown">
-            <TextBlock x:Name="SongTitleText"
-                    Text="Song title"
-                    FontSize="14"
-                    FontFamily="./Assets/Fonts/#Inter, Segoe UI"
-                    Foreground="White"
-                    TextTrimming="CharacterEllipsis"/>
+            <Grid x:Name="SongTitleViewport"
+                Height="19"
+                ClipToBounds="True"
+                SizeChanged="SongTitleViewport_SizeChanged">
+                <Canvas>
+                    <TextBlock x:Name="SongTitleText"
+                            Text="Song title"
+                            FontSize="14"
+                            FontFamily="./Assets/Fonts/#Inter, Segoe UI"
+                            Foreground="White"
+                            TextWrapping="NoWrap">
+                        <TextBlock.RenderTransform>
+                            <TranslateTransform x:Name="SongTitleTransform"/>
+                        </TextBlock.RenderTransform>
+                    </TextBlock>
+                </Canvas>
+            </Grid>
             <TextBlock x:Name="ArtistText"
                     Text="Artist"
                     FontSize="11"
@@ -126,24 +136,37 @@
                 Height="24"
                 Stretch="Uniform" />
         </Button>
-        <Button Grid.Column="5"
-            Content="−"
-            Click="MinimizeButton_Click"
-            Width="28"
-            Height="28"
-            Foreground="White"
+        <Grid Grid.Column="5"
             Background="Transparent"
-            BorderThickness="0"
-            FontSize="20" />
-        <Button Grid.Column="6"
-            Content="×"
-            Click="CloseButton_Click"
-            Width="28"
-            Height="28"
-            Foreground="White"
-            Background="Transparent"
-            BorderThickness="0"
-            FontSize="20" />
+            MouseEnter="WindowControls_MouseEnter"
+            MouseLeave="WindowControls_MouseLeave">
+
+            <StackPanel x:Name="WindowControlButtons"
+                        VerticalAlignment="Center"
+                        Opacity="0"
+                        IsHitTestVisible="False">
+
+                <Button Content="−"
+                        Click="MinimizeButton_Click"
+                        Width="28"
+                        Height="18"
+                        Foreground="White"
+                        FontSize="16"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Style="{StaticResource TransparentIconButton}"/>
+
+                <Button Content="×"
+                        Click="CloseButton_Click"
+                        Width="28"
+                        Height="18"
+                        Foreground="White"
+                        FontSize="16"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Style="{StaticResource TransparentIconButton}"/>
+            </StackPanel>
+        </Grid>
         </Grid>
     </Border>
 </Window>

@@ -1,13 +1,7 @@
-﻿using System.Text;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
+﻿using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 using System.IO;
 using System;
 using System.Runtime.InteropServices;
@@ -150,7 +144,10 @@ public partial class MainWindow : Window
             // The middle taskbar button is at index 1:
             // previous = 0, play/pause = 1, next = 2.
             TaskbarInfo.ThumbButtonInfos[1].ImageSource = icon;
-            PlayPauseImage.Source = icon;
+            PlayPauseTint.OpacityMask = new ImageBrush(icon)
+            {
+                Stretch = Stretch.Uniform
+            };
         });
     }
 

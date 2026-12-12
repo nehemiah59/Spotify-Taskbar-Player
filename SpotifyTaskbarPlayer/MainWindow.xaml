@@ -118,23 +118,31 @@
         </StackPanel>
 
         <Button Grid.Column="2" Click="PreviousButton_Click" Margin="4" Style="{StaticResource TransparentIconButton}">
-            <Image Source="/Assets/previous.png"
-                Width="24"
-                Height="24"
-                Stretch="Uniform" />
+            <Rectangle Width="24" Height="24" Fill="White">
+                <Rectangle.OpacityMask>
+                    <ImageBrush ImageSource="/Assets/previous.png"
+                                Stretch="Uniform"/>
+                </Rectangle.OpacityMask>
+            </Rectangle>
         </Button>
         <Button Grid.Column="3" Click="PlayPauseButton_Click" Margin="4" Style="{StaticResource TransparentIconButton}">
-            <Image x:Name="PlayPauseImage"
-                Source="/Assets/play.png"
-                Width="24"
-                Height="24"
-                Stretch="Uniform" />
+            <Rectangle x:Name="PlayPauseTint"
+                    Width="24"
+                    Height="24"
+                    Fill="White">
+                <Rectangle.OpacityMask>
+                    <ImageBrush ImageSource="/Assets/play.png"
+                                Stretch="Uniform"/>
+                </Rectangle.OpacityMask>
+            </Rectangle>
         </Button>
         <Button Grid.Column="4" Click="NextButton_Click" Margin="4" Style="{StaticResource TransparentIconButton}">
-            <Image Source="/Assets/next.png"
-                Width="24"
-                Height="24"
-                Stretch="Uniform" />
+            <Rectangle Width="24" Height="24" Fill="White">
+                <Rectangle.OpacityMask>
+                    <ImageBrush ImageSource="/Assets/next.png"
+                                Stretch="Uniform"/>
+                </Rectangle.OpacityMask>
+            </Rectangle>
         </Button>
         <Grid Grid.Column="5"
             Background="Transparent"

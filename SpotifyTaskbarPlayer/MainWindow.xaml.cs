@@ -3,12 +3,13 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.IO;
-using System;
+using System.Diagnostics;
+using System.Windows.Threading;
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
 using System.Globalization;
 using System.Windows.Media.Animation;
-using System.Windows;
+
 
 namespace SpotifyTaskbarPlayer;
 
@@ -53,6 +54,14 @@ public partial class MainWindow : Window
     private const uint VkF10 = 0x79;
     private const uint VkF11 = 0x7A;
 
+    // methods for spotify opening detection
+    private readonly DispatcherTimer _spotifyWatcher = new()
+    {
+        Interval = TimeSpan.FromSeconds(2)
+    };
+
+    private bool? _spotifyWasRunning;
+
     private HwndSource? _hotkeySource;
     // API declarations for keyboard shortcut
     [DllImport("user32.dll", SetLastError = true)]
@@ -69,6 +78,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
+        _spotifyWatcher.Tick += SpotifyWatcher_Tick;
         SourceInitialized += MainWindow_SourceInitialized;
         Closed += MainWindow_Closed;
     }    
@@ -82,6 +92,9 @@ public partial class MainWindow : Window
 
         _mediaController.TrackChanged += OnTrackChanged;
         _mediaController.PlaybackStateChanged += OnPlaybackStateChanged;
+
+        CheckSpotifyStatus();
+        _spotifyWatcher.Start();
 
         await _mediaController.StartAsync();
     }
@@ -371,6 +384,40 @@ public partial class MainWindow : Window
         object sender, SizeChangedEventArgs e)
     {
         UpdateSongTitleAnimation();
+    }
+
+    // Additional methods for syncing WPF with Spotify
+    private void SpotifyWatcher_Tick(object? sender, EventArgs e)
+    {
+        CheckSpotifyStatus();
+    }
+
+    private void CheckSpotifyStatus()
+    {
+        var processes = Process.GetProcessesByName("Spotify");
+        bool spotifyIsRunning = processes.Length > 0;
+
+        foreach (var process in processes)
+        {
+            process.Dispose();
+        }
+
+        // Only show or hide the window when Spotify's state changes.
+        if (_spotifyWasRunning == spotifyIsRunning)
+        {
+            return;
+        }
+
+        _spotifyWasRunning = spotifyIsRunning;
+
+        if (spotifyIsRunning)
+        {
+            Show();
+        }
+        else
+        {
+            Hide();
+        }
     }
 }
 

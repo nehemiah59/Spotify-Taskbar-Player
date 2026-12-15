@@ -9,7 +9,8 @@
         mc:Ignorable="d"
         Title="Spotify Mini Player" Width="360" 
         ResizeMode="NoResize" WindowStyle="None" Topmost="True" WindowStartupLocation="Manual"
-        AllowsTransparency="True" Background="Transparent">
+        AllowsTransparency="True" Background="Transparent"
+        Icon="Assets/Spotify.png">
     <Window.Resources>
         <Style x:Key="TransparentIconButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
@@ -62,7 +63,7 @@
         </shell:TaskbarItemInfo>
     </Window.TaskbarItemInfo>
     <Border CornerRadius="8"
-            Background="#191414"
+            Background="#121212"
             ClipToBounds="True">
         <Grid Margin="4">
             <Grid.ColumnDefinitions>
@@ -100,7 +101,8 @@
                     <TextBlock x:Name="SongTitleText"
                             Text="Song title"
                             FontSize="14"
-                            FontFamily="./Assets/Fonts/#Inter, Segoe UI"
+                            FontFamily="./Assets/Fonts/#Nunito, Segoe UI"
+                            FontWeight="SemiBold"
                             Foreground="White"
                             TextWrapping="NoWrap">
                         <TextBlock.RenderTransform>
@@ -112,7 +114,8 @@
             <TextBlock x:Name="ArtistText"
                     Text="Artist"
                     FontSize="11"
-                    FontFamily="./Assets/Fonts/#Inter, Segoe UI"
+                    FontFamily="./Assets/Fonts/#Nunito, Segoe UI"
+                    FontWeight="Normal"
                     Foreground="LightGray"
                     TextTrimming="CharacterEllipsis"/>
         </StackPanel>
@@ -154,25 +157,39 @@
                         Opacity="0"
                         IsHitTestVisible="False">
 
-                <Button Content="−"
-                        Click="MinimizeButton_Click"
+                <Button Click="MinimizeButton_Click"
                         Width="28"
-                        Height="18"
-                        Foreground="White"
+                        Height="12"
                         FontSize="16"
                         Background="Transparent"
                         BorderThickness="0"
-                        Style="{StaticResource TransparentIconButton}"/>
+                        Style="{StaticResource TransparentIconButton}">
+                    <Canvas Width="12" Height="12">
+                        <Line X1="2" Y1="6" X2="10" Y2="6"
+                            Stroke="White"
+                            StrokeThickness="1.4"
+                            StrokeStartLineCap="Round"
+                            StrokeEndLineCap="Round"/>
+                    </Canvas>
+                </Button>
 
-                <Button Content="×"
-                        Click="CloseButton_Click"
+                <Button Click="CloseButton_Click"
                         Width="28"
-                        Height="18"
-                        Foreground="White"
+                        Height="12"
                         FontSize="16"
                         Background="Transparent"
                         BorderThickness="0"
                         Style="{StaticResource TransparentIconButton}"/>
+                    <Canvas Width="12" Height="12">
+                        <Line X1="2" Y1="2" X2="10" Y2="10"
+                            Stroke="White" StrokeThickness="1.4"
+                            StrokeStartLineCap="Round"
+                            StrokeEndLineCap="Round"/>
+                        <Line X1="10" Y1="2" X2="2" Y2="10"
+                            Stroke="White" StrokeThickness="1.4"
+                            StrokeStartLineCap="Round"
+                            StrokeEndLineCap="Round"/>
+                    </Canvas>
             </StackPanel>
         </Grid>
         </Grid>

@@ -8,8 +8,26 @@ using System.Runtime.InteropServices;
 using System.Windows.Interop;
 using System.Globalization;
 using System.Windows.Media.Animation;
+using System.Windows;
 
 namespace SpotifyTaskbarPlayer;
+
+
+// App ID; so windows an match taskbar icon with spotify
+public partial class App : Application
+{
+    private const string SpotifyAppId =
+        "SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify";
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = true)]
+    private static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
+
+    static App()
+    {
+        Marshal.ThrowExceptionForHR(
+            SetCurrentProcessExplicitAppUserModelID(SpotifyAppId));
+    }
+}
 
 /// <summary>
 /// Interaction logic for MainWindow.xaml
@@ -337,7 +355,7 @@ public partial class MainWindow : Window
             {
                 From = 0,
                 To = -overflow,
-                Duration = TimeSpan.FromSeconds(Math.Max(2.5, overflow / 30.0)),
+                Duration = TimeSpan.FromSeconds(Math.Max(2.5, overflow / 18.0)),
                 BeginTime = TimeSpan.FromSeconds(0.7),
                 AutoReverse = true,
                 RepeatBehavior = RepeatBehavior.Forever

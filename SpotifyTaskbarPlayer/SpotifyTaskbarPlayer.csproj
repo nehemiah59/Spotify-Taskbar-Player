@@ -6,11 +6,14 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>Assets\Spotify.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <Resource Include="Assets\*.png" />
     <Resource Include="Assets\Fonts\Inter.ttc" />
+    <Resource Include="Assets\Fonts\Nunito-Regular.ttf" />
+    <Resource Include="Assets\Fonts\Nunito-SemiBold.ttf" />
   </ItemGroup>
 
 </Project>
